@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+insightface
+python-multipart
+opencv-python
+numpy
+scikit-learn
+onnxruntime

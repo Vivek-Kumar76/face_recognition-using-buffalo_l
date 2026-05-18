@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <title>Face Comparison</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 400px;
+            margin: 80px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .upload-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        input {
+            margin-top: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: black;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        #result {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Face Comparison</h1>
+        <div class="upload-box">
+            <div>
+                <label>Image 1</label>
+                <br>
+                <input type="file" id="image1">
+            </div>
+            <div>
+                <label>Image 2</label>
+                <br>
+                <input type="file" id="image2">
+            </div>
+        </div>
+        <button onclick="compareFaces()"> Compare Faces</button>
+        <div id="result"></div>
+    </div>
+    <script>
+
+        async function compareFaces() {
+            const image1 = document.getElementById("image1").files[0];
+            const image2 = document.getElementById("image2").files[0];
+            if (!image1 || !image2) {
+                alert("Please upload both images");
+                return;
+            }
+            const formData = new FormData();
+            formData.append("image1", image1);
+            formData.append("image2", image2);
+            const resultDiv =
+                document.getElementById("result");
+            resultDiv.innerHTML = "Processing...";
+            try {
+                const response = await fetch( "http://127.0.0.1:8000/compare_faces",{
+                    method: "POST",
+                    body: formData
+                    }
+                );
+                const data = await response.json();
+                if (data.error) {
+                    resultDiv.innerHTML =
+                        data.error;
+                    return;
+                }
+                resultDiv.innerHTML = `
+                    <p><strong>Match:</strong> ${data.match}</p>
+                    <p><strong>Similarity:</strong>
+                    ${data.similarity.toFixed(3)}</p>
+                    <p><strong>Match Percentage:</strong>
+                    ${data.match_percentage}%</p>
+                    <p><strong>Gender 1:</strong> ${data.gender1}</p>
+                    <p><strong>Gender 2:</strong> ${data.gender2}</p>
+                    <p><strong>Age 1:</strong> ${data.age1}</p>
+                    <p><strong>Age 2:</strong> ${data.age2}</p>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML =
+                    "Error connecting to API";
+            }
+        }
+    </script>
+</body>
+</html>
