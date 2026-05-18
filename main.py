@@ -3,17 +3,22 @@ from fastapi.responses import FileResponse
 import numpy as np
 from numpy.linalg import norm
 import cv2
+import os 
 
-from insightface.app import FaceAnalysis        
-import onnxruntime
 
+from insightface.app import FaceAnalysis   
+
+MODEL_PATH = "./models/buffalo_l"
+
+if not os.path.exists(MODEL_PATH):
+    raise FileNotFoundError(f"Model not found {MODEL_PATH}") 
 
 app = FastAPI()
 
 
 face_analyzer = FaceAnalysis(
     name='buffalo_l',
-    root='./models'
+    root='.'
 )
 
 face_analyzer.prepare(
