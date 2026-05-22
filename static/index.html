@@ -2,69 +2,383 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Face Comparison</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-from: #f0f4ff;
+            --bg-to: #faf5ff;
+            --surface: #ffffff;
+            --surface2: #f7f5ff;
+            --border: rgba(139, 92, 246, 0.12);
+            --border-hover: rgba(139, 92, 246, 0.28);
+            --accent: #7c3aed;
+            --accent-light: #8b5cf6;
+            --accent-dim: rgba(139, 92, 246, 0.08);
+            --accent-mid: rgba(139, 92, 246, 0.15);
+            --text: #1e1333;
+            --text-muted: #6b6b80;
+            --text-subtle: #b0adc4;
+            --success: #059669;
+            --success-dim: rgba(5, 150, 105, 0.08);
+            --success-border: rgba(5, 150, 105, 0.2);
+            --error: #dc2626;
+            --error-dim: rgba(220, 38, 38, 0.07);
+            --error-border: rgba(220, 38, 38, 0.18);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
         body {
-            font-family: Arial;
-            background: #f5f5f5;
-            margin: 0;
-            padding: 0;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg-from) 0%, #fdf4ff 50%, var(--bg-to) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
         }
+
+        /* soft blobs */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::before {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(167,139,250,0.18) 0%, transparent 70%);
+            top: -100px; left: -100px;
+        }
+        body::after {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(216,180,254,0.2) 0%, transparent 70%);
+            bottom: -80px; right: -80px;
+        }
+
         .container {
-            width: 400px;
-            margin: 80px auto;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
         }
-        h1 {
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: 1.75rem;
+        }
+        .header-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #ede9fe, #faf5ff);
+            border: 1px solid rgba(139,92,246,0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 2px 12px rgba(139,92,246,0.12);
+        }
+        .header-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--accent);
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+        .header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* card */
+        .card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(139,92,246,0.14);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            box-shadow: 0 4px 32px rgba(139,92,246,0.08), 0 1px 4px rgba(0,0,0,0.04);
+        }
+
+        /* upload slots */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+        }
+        .upload-slot {
+            position: relative;
+            border: 1.5px dashed rgba(139,92,246,0.25);
+            border-radius: var(--radius-sm);
+            padding: 1.1rem 0.75rem 0.85rem;
+            background: var(--accent-dim);
+            transition: border-color 0.2s, background 0.2s;
+            cursor: pointer;
             text-align: center;
         }
-        .upload-box {
+        .upload-slot:hover {
+            border-color: var(--accent-light);
+            background: var(--accent-mid);
+        }
+        .upload-slot.has-file {
+            border-style: solid;
+            border-color: var(--accent-light);
+            background: rgba(139,92,246,0.1);
+        }
+        .upload-slot label {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+            cursor: pointer;
+        }
+        .upload-slot .slot-icon {
+            display: block;
+            width: 28px;
+            height: 28px;
+            margin: 0 auto 6px;
+            stroke: var(--text-subtle);
+            transition: stroke 0.2s;
+        }
+        .upload-slot:hover .slot-icon,
+        .upload-slot.has-file .slot-icon { stroke: var(--accent); }
+        .upload-slot .slot-hint {
+            font-size: 11px;
+            color: var(--text-subtle);
+            display: block;
+            transition: color 0.2s;
+        }
+        .upload-slot:hover .slot-hint { color: var(--text-muted); }
+        .upload-slot.has-file .slot-hint { color: var(--accent); font-weight: 500; }
+        .upload-slot input[type=file] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        /* divider */
+        .vs-divider {
             display: flex;
-            flex-direction: column;
-            gap: 15px;
-            margin-bottom: 20px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.25rem;
         }
-        input {
-            margin-top: 5px;
+        .vs-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(139,92,246,0.2), transparent); }
+        .vs-badge {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            color: var(--text-subtle);
+            font-family: 'DM Mono', monospace;
         }
+
+        /* button */
         button {
             width: 100%;
-            padding: 10px;
+            padding: 13px;
             border: none;
-            background: black;
-            color: white;
+            background: linear-gradient(135deg, #7c3aed, #9333ea);
+            color: #fff;
             cursor: pointer;
-            border-radius: 5px;
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
+            box-shadow: 0 4px 16px rgba(124,58,237,0.3);
         }
-        #result {
-            margin-top: 20px;
-            text-align: center;
-            font-size: 18px;
+        button:hover { opacity: 0.92; box-shadow: 0 6px 20px rgba(124,58,237,0.38); }
+        button:active { transform: scale(0.98); }
+        button svg { width: 16px; height: 16px; stroke: #fff; flex-shrink: 0; }
+
+        /* result */
+        #result { margin-top: 1.5rem; }
+
+        .processing {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+            padding: 1rem 0;
         }
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(139,92,246,0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .result-error {
+            background: var(--error-dim);
+            border: 1px solid var(--error-border);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+            font-size: 13px;
+            color: var(--error);
+        }
+
+        .result-inner { animation: fadeUp 0.3s ease; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .match-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); }
+        .match-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .match-badge.yes { background: var(--success-dim); color: var(--success); border: 1px solid var(--success-border); }
+        .match-badge.no  { background: var(--error-dim);   color: var(--error);   border: 1px solid var(--error-border); }
+        .match-badge svg { width: 12px; height: 12px; stroke: currentColor; }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+        .metric {
+            background: linear-gradient(135deg, #f5f3ff, #faf5ff);
+            border: 1px solid rgba(139,92,246,0.12);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+        }
+        .metric-label { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+        .metric-value { font-size: 22px; font-weight: 600; color: var(--accent); font-family: 'DM Mono', monospace; letter-spacing: -0.02em; }
+
+        .attrs-section {
+            border-top: 1px solid rgba(139,92,246,0.1);
+            padding-top: 1rem;
+        }
+        .attrs-title { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+        .attr-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(139,92,246,0.07);
+            font-size: 13px;
+        }
+        .attr-row:last-child { border-bottom: none; }
+        .attr-name { color: var(--text-muted); }
+        .attr-vals { display: flex; gap: 16px; }
+        .attr-val { color: var(--text); font-weight: 500; }
+        .attr-val span { font-size: 10px; color: var(--text-subtle); font-family: 'DM Mono', monospace; margin-right: 3px; text-transform: uppercase; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Face Comparison</h1>
-        <div class="upload-box">
-            <div>
-                <label>Image 1</label>
-                <br>
-                <input type="file" id="image1">
+        <div class="header">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M5 20a7 7 0 0 1 14 0"/>
+                    <path d="M3 9l2-2 2 2M19 9l-2-2-2 2"/>
+                </svg>
             </div>
-            <div>
-                <label>Image 2</label>
-                <br>
-                <input type="file" id="image2">
-            </div>
+            <h1>Face Comparison</h1>
+            <p>Upload two photos to compare faces</p>
         </div>
-        <button onclick="compareFaces()"> Compare Faces</button>
-        <div id="result"></div>
+
+        <div class="card">
+            <div class="upload-grid">
+                <div class="upload-slot" id="slot1">
+                    <label for="image1">Image 1</label>
+                    <svg class="slot-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                    <span class="slot-hint" id="hint1">Click to upload</span>
+                    <input type="file" id="image1" accept="image/*" onchange="handleFile(1, this)">
+                </div>
+                <div class="upload-slot" id="slot2">
+                    <label for="image2">Image 2</label>
+                    <svg class="slot-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                    <span class="slot-hint" id="hint2">Click to upload</span>
+                    <input type="file" id="image2" accept="image/*" onchange="handleFile(2, this)">
+                </div>
+            </div>
+
+            <div class="vs-divider">
+                <div class="vs-line"></div>
+                <span class="vs-badge">VS</span>
+                <div class="vs-line"></div>
+            </div>
+
+            <button onclick="compareFaces()">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 12h6M12 9l3 3-3 3"/>
+                    <circle cx="12" cy="12" r="9"/>
+                </svg>
+                Compare Faces
+            </button>
+
+            <div id="result"></div>
+        </div>
     </div>
+
     <script>
+        function handleFile(n, input) {
+            const slot = document.getElementById('slot' + n);
+            const hint = document.getElementById('hint' + n);
+            if (input.files[0]) {
+                slot.classList.add('has-file');
+                const name = input.files[0].name;
+                hint.textContent = name.length > 16 ? name.slice(0, 14) + '…' : name;
+            } else {
+                slot.classList.remove('has-file');
+                hint.textContent = 'Click to upload';
+            }
+        }
 
         async function compareFaces() {
             const image1 = document.getElementById("image1").files[0];
@@ -76,35 +390,62 @@
             const formData = new FormData();
             formData.append("image1", image1);
             formData.append("image2", image2);
-            const resultDiv =
-                document.getElementById("result");
-            resultDiv.innerHTML = "Processing...";
+            const resultDiv = document.getElementById("result");
+            resultDiv.innerHTML = '<div class="processing"><div class="spinner"></div>Analyzing faces…</div>';
             try {
-                const response = await fetch( "http://127.0.0.1:8000/compare_faces",{
+                const response = await fetch("http://127.0.0.1:8000/compare_faces", {
                     method: "POST",
                     body: formData
-                    }
-                );
+                });
                 const data = await response.json();
                 if (data.error) {
-                    resultDiv.innerHTML =
-                        data.error;
+                    resultDiv.innerHTML = `<div class="result-error">${data.error}</div>`;
                     return;
                 }
+                const isMatch = data.match;
                 resultDiv.innerHTML = `
-                    <p><strong>Match:</strong> ${data.match}</p>
-                    <p><strong>Similarity:</strong>
-                    ${data.similarity.toFixed(3)}</p>
-                    <p><strong>Match Percentage:</strong>
-                    ${data.match_percentage}%</p>
-                    <p><strong>Gender 1:</strong> ${data.gender1}</p>
-                    <p><strong>Gender 2:</strong> ${data.gender2}</p>
-                    <p><strong>Age 1:</strong> ${data.age1}</p>
-                    <p><strong>Age 2:</strong> ${data.age2}</p>
-                `;
+                <div class="result-inner">
+                    <div class="match-row">
+                        <span class="match-label">Result</span>
+                        <span class="match-badge ${isMatch ? 'yes' : 'no'}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                ${isMatch
+                                    ? '<polyline points="20 6 9 17 4 12"/>'
+                                    : '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'}
+                            </svg>
+                            ${isMatch ? 'Match' : 'No Match'}
+                        </span>
+                    </div>
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-label">Similarity</div>
+                            <div class="metric-value">${data.similarity.toFixed(3)}</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Match %</div>
+                            <div class="metric-value">${data.match_percentage}%</div>
+                        </div>
+                    </div>
+                    <div class="attrs-section">
+                        <div class="attrs-title">Attributes</div>
+                        <div class="attr-row">
+                            <span class="attr-name">Gender</span>
+                            <span class="attr-vals">
+                                <span class="attr-val"><span>#1</span>${data.gender1}</span>
+                                <span class="attr-val"><span>#2</span>${data.gender2}</span>
+                            </span>
+                        </div>
+                        <div class="attr-row">
+                            <span class="attr-name">Age</span>
+                            <span class="attr-vals">
+                                <span class="attr-val"><span>#1</span>${data.age1}</span>
+                                <span class="attr-val"><span>#2</span>${data.age2}</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>`;
             } catch (error) {
-                resultDiv.innerHTML =
-                    "Error connecting to API";
+                resultDiv.innerHTML = '<div class="result-error">Error connecting to API</div>';
             }
         }
     </script>
